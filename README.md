@@ -12,8 +12,14 @@ Sample notifications:
 
 ## Installation
 
-Run `dist\CpuCap-Setup-1.3.1.exe` (over an older version too: the installer closes the running app itself).
-The installer shows the license terms below; they have to be accepted to install.
+Download [CpuCap-Setup-1.3.1.exe](releases/CpuCap-Setup-1.3.1.exe) (36.5 MB) and run it — over an older version too:
+the installer closes the running app itself. The installer shows the license terms below; they have to be
+accepted to install.
+
+SHA-256: `0454a6a4e9415ab42f9d453fbdac37519f98da05d9daaca486b1e07991fbece9`
+
+The installer isn't code-signed, so Windows SmartScreen may warn about it: click "More info" → "Run anyway".
+
 It installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Programs\CPU Cap`.
 .NET doesn't need to be installed separately: it's bundled with the app.
 The wizard has a "Start CPU Cap when I sign in to Windows" checkbox.
@@ -138,6 +144,7 @@ Layout:
 - `src\CpuCap\PowerReset.cs` — the "Remove cap" button and the check under load.
 - `src\CpuCap\UI` — the notification (`NotificationPopup`, `PopupRenderer`), icons, the menu.
 - `installer\CpuCap.iss` — the Inno Setup script.
+- `releases` — ready-made installers (`build.ps1` puts fresh builds into `dist\`, which isn't in git).
 - `assets` — the icon and installer images (drawn by the app itself: `--export-assets assets`).
 
 `CpuCap.exe` tool modes:
