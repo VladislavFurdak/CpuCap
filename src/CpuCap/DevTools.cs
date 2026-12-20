@@ -20,6 +20,7 @@ namespace CpuCap
     ///   --selftest                  logic checks on synthetic data;
     ///   --demo [cpu|gpu|both|info]  show a sample notification and exit;
     ///   --preview [folder]          save notification and icon images as PNG;
+    ///   --screenshots [folder]      save the README screenshots (docs\screenshots by default);
     ///   --export-assets [folder]    generate the .ico and the installer images.
     /// </summary>
     internal static class DevTools
@@ -45,6 +46,8 @@ namespace CpuCap
                         return Demo((arg ?? "cpu").ToLowerInvariant());
                     case "--preview":
                         return Preview(arg ?? "preview");
+                    case "--screenshots":
+                        return Screenshots(arg ?? Path.Combine("docs", "screenshots"));
                     case "--export-assets":
                         return ExportAssets(arg ?? "assets");
                     default:
@@ -381,22 +384,7 @@ namespace CpuCap
             foreach (float scale in new[] { 1f, 1.5f })
             {
                 foreach (var (name, content) in samples)
-                {
-                    using (var card = PopupRenderer.RenderToBitmap(content, scale))
-                    using (var canvas = new Bitmap(card.Width + 60, card.Height + 60, PixelFormat.Format32bppArgb))
-                    {
-                        using (var g = Graphics.FromImage(canvas))
-                        {
-                            var rect = new Rectangle(0, 0, canvas.Width, canvas.Height);
-                            using (var bg = new LinearGradientBrush(rect, Color.FromArgb(58, 98, 148), Color.FromArgb(168, 118, 150), 30f))
-                                g.FillRectangle(bg, rect);
-                            g.DrawImage(card, 30, 30, card.Width, card.Height);
-                        }
-                        string file = Path.Combine(dir, $"{name}@{scale * 100:0}.png");
-                        canvas.Save(file, ImageFormat.Png);
-                        Out(file);
-                    }
-                }
+                    SaveOnBackground(content, scale, Path.Combine(dir, $"{name}@{scale * 100:0}.png"));
             }
 
             // Icons in every state on a dark and a light taskbar.
@@ -431,6 +419,69 @@ namespace CpuCap
                 Out(file);
             }
             return 0;
+        }
+
+        /// <summary>
+        /// The README screenshots: the real notification and Status window renderer with typical values for a laptop
+        /// whose CPU is capped to ~10 of 35 W, on a desktop-like background.
+        /// </summary>
+        private static int Screenshots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            DateTime at = DateTime.Today.AddHours(14).AddMinutes(38);
+
+            var cpuCapped = new PowerVerdict
+            {
+                Time = at, Samples = 30, Seconds = 60, CpuKnown = true, CpuNominal = 35, CpuWatts = 10, CpuLoad = 98,
+                CpuLimited = true, CpuLimitWatts = 10, CpuLimitMhz = 1400,
+                GpuPresent = true, GpuKnown = true, GpuNominal = 45, GpuLimitWatts = 40, GpuWatts = 3,
+            };
+            var gpuCapped = new PowerVerdict
+            {
+                Time = at, Samples = 30, Seconds = 60, CpuKnown = true, CpuNominal = 35, CpuWatts = 21, CpuLoad = 35,
+                GpuPresent = true, GpuKnown = true, GpuNominal = 45, GpuLimitWatts = 40, GpuWatts = 39, GpuLoad = 90,
+                GpuLimited = true, GpuHitCap = true,
+            };
+            var now = new PowerVerdict
+            {
+                Time = at, Samples = 20, Seconds = 40, CpuKnown = true, CpuNominal = 35, CpuWatts = 12, CpuLoad = 10,
+                GpuPresent = true, GpuKnown = true, GpuNominal = 45, GpuLimitWatts = 40, GpuWatts = 2.3, GpuLoad = 3,
+            };
+            var limits = new LimitSummary
+            {
+                Cpu = new CpuMeasurement { Time = at.AddMinutes(-7), Capped = true, Watts = 10, Mhz = 1400, Nominal = 35 },
+                GpuPresent = true, GpuNominal = 45, GpuLimit = 40, GpuTime = DateTime.Now,
+            };
+
+            var status = WithButton(Texts.Status(now, limits, false, null));
+            status.Time = at;
+            var shots = new List<(string Name, PopupContent Content)>
+            {
+                ("status", status),
+                ("notification-cpu", WithButton(Texts.ForVerdict(cpuCapped))),
+                ("notification-gpu", Texts.ForVerdict(gpuCapped)),
+            };
+            foreach (var (name, content) in shots)
+                SaveOnBackground(content, 1.5f, Path.Combine(dir, name + ".png"));
+            return 0;
+        }
+
+        /// <summary>Renders a notification card on a desktop-like gradient and saves it as PNG.</summary>
+        private static void SaveOnBackground(PopupContent content, float scale, string file)
+        {
+            using (var card = PopupRenderer.RenderToBitmap(content, scale))
+            using (var canvas = new Bitmap(card.Width + 60, card.Height + 60, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(canvas))
+                {
+                    var rect = new Rectangle(0, 0, canvas.Width, canvas.Height);
+                    using (var bg = new LinearGradientBrush(rect, Color.FromArgb(58, 98, 148), Color.FromArgb(168, 118, 150), 30f))
+                        g.FillRectangle(bg, rect);
+                    g.DrawImage(card, 30, 30, card.Width, card.Height);
+                }
+                canvas.Save(file, ImageFormat.Png);
+                Out(file);
+            }
         }
 
         private static int ExportAssets(string dir)
