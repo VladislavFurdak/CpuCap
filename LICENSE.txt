@@ -1,0 +1,28 @@
+CPU Cap
+Copyright (c) 2027 Vladyslav Furdak
+Author: Vladyslav Furdak
+
+DISCLAIMER
+
+CPU Cap is distributed "AS IS", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose and non-infringement.
+
+The author accepts no responsibility for anything related to the software. In
+no event shall the author be liable for any claim, damages or other liability,
+whether in an action of contract, tort or otherwise, arising from, out of or in
+connection with the software or its use. This includes, without limitation,
+damage to hardware, overheating, data loss, system instability and lost time.
+
+CPU Cap fully loads all CPU cores for short periods to measure the CPU power
+limit, and its "Remove cap" button restarts a system driver with administrator
+rights. You use the software entirely at your own risk.
+
+This software is free for personal, non-commercial use only.
+
+Any commercial use requires a paid commercial license.
+
+For commercial licensing inquiries, please contact:
+ntstreamline@gmail.com
+
+Copyright (c) 2027 Vladyslav Furdak. All rights reserved.
